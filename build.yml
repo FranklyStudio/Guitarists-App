@@ -1,0 +1,32 @@
+name: Build AutoPilot Bot (Android)
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Phone-friendly: if you uploaded the zip instead of the loose files, unpack it here.
+      - name: Unpack project zip (only if present)
+        run: |
+          if [ -f GeodeAutoPilotBot.zip ]; then
+            unzip -o GeodeAutoPilotBot.zip
+          fi
+
+      # Builds for Android 64-bit (almost every modern phone).
+      # For an old 32-bit phone, change Android64 to Android32.
+      - name: Build the mod
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Android64
+
+      - name: Upload the .geode file
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoPilotBot-android
+          path: ${{ steps.build.outputs.build-output }}
